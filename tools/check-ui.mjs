@@ -1,6 +1,6 @@
-// 画面の操作を、本物のマウス・指・キーで確かめる。使い方：node tools/check-ui.mjs [pc|phone] [URL か -] [a|b：前半か後半だけ。分けて同時に走らせると早い]
+// 画面の操作を、本物のマウス・指・キーで確かめる。使い方：node tools/check-ui.mjs [pc|phone] [URL か -] [a|b|c：一部だけ。分けて同時に走らせると早い]
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import pp from 'puppeteer-core';
-const phone = process.argv[2] === 'phone', root = process.cwd(), base = process.argv[3] === '-' ? undefined : process.argv[3], part = process.argv[4] ?? 'ab', mt = { '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.html': 'text/html', '.wasm': 'application/wasm', '.json': 'application/json' };
+const phone = process.argv[2] === 'phone', root = process.cwd(), base = process.argv[3] === '-' ? undefined : process.argv[3], part = process.argv[4] ?? 'abc', mt = { '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.html': 'text/html', '.wasm': 'application/wasm', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; const f = path.join(root, p); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': mt[path.extname(f)] ?? 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0, '127.0.0.1');
 await new Promise((r) => srv.once('listening', r)); const name = phone ? 'phone' : 'pc', wait = (ms) => new Promise((r) => setTimeout(r, ms)); let bad = 0;
 const ok = (label, v, info = '') => { if (!v) bad++; console.log(v ? '合格' : '不合格', name, label, info); };
@@ -26,9 +26,9 @@ try {
   ok('いちばん強い揺れで転ぶ', !!seen.fallen); ok('自分で起き上がる', !!seen.up);
   await tap(at(0), r[1]); await wait(200); ok('つまみを左端へ戻せる', await get('app.world.level') <= .5, await get('document.querySelector("#swayWord").value')); await wait(4000);
   }
+  const press = async (sel) => { const q = await get(`(()=>{const b=document.querySelector('${sel}').getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,b.width,b.height]})()`); await tap(q[0], q[1]); return q; };
   if (part.includes('b')) {
   // 時間、音、説明
-  const press = async (sel) => { const q = await get(`(()=>{const b=document.querySelector('${sel}').getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,b.width,b.height]})()`); await tap(q[0], q[1]); return q; };
   const hq = await press('#hours label:nth-of-type(3) span'); await wait(4500); ok('時間を朝にできる', Math.abs(await get('app.stage.phase') - 2) < .2, (await get('app.stage.phase')).toFixed(2)); if (phone) ok('時間の押せる大きさ', hq[2] >= 32 && hq[3] >= 32, `${hq[2].toFixed(0)}x${hq[3].toFixed(0)}`);
   await press('#sound'); await wait(300); ok('音の入切', await get('document.querySelector("#sound").textContent') === '音を消す');
   await press('#about'); await wait(300); ok('説明が開く', await get('document.querySelector("#ticket").open')); await shot('5'); await p.keyboard.press('Escape'); await wait(200); ok('説明が閉じる', !(await get('document.querySelector("#ticket").open')));
@@ -37,6 +37,8 @@ try {
   const plate = await press('#places [data-place=sea]'); await wait(300); ok('選ぶと一覧が閉じる', !(await get('document.querySelector("#board").open')) && await get('document.querySelector("#here").textContent') === '海辺'); if (phone) ok('行き先の押せる大きさ', plate[3] >= 44, `${plate[2].toFixed(0)}x${plate[3].toFixed(0)}`);
   let dark = false; for (let i = 0; i < 100 && !(dark && !(await get('app.stage.scenery.inTunnel'))); i++) { if (!dark && await get('app.stage.scenery.now.inside') > .9) { dark = true; await shot('7'); } await wait(200); }
   ok('トンネルを抜けて着く', dark && await get('app.stage.scenery.place.id') === 'sea', await get('app.stage.scenery.place.id')); await shot('8');
+  }
+  if (part.includes('c')) {
   // 急ブレーキと、物理計算の乗客
   await press('#play'); await wait(300); ok('遊ぶの一覧が開く', await get('document.querySelector("#games").open')); await shot('12'); await press('#brake'); await wait(200); ok('急ブレーキがかかる', await get('app.world.t - app.world.brakeAt') < 3); ok('乗客が物理計算で動く', await get('app.crowd.on')); await wait(1900); await shot('11'); await wait(4000);
   // Go2を動かす
@@ -46,6 +48,8 @@ try {
   await press('#dance'); await wait(300); ok('踊りの一覧が開く', await get('document.querySelector("#hall").open')); await press('#dances [data-dance=shuffle]'); await wait(300);
   let hall = false; const from = await get('app.brain.t'); for (let i = 0; i < 420 && !(hall = await get('!!app.brain.dancing && app.brain.dancing.beat > 4 && app.stage.ballroom.level > .8')) && await get('app.brain.t') - from < 45; i++) await wait(200); ok('広間の前で踊る', hall, await get('app.brain.state')); ok('曲が鳴っている', await get('app.sound.playing?.id') === 'shuffle'); await shot('10');
   await press('#dance'); await wait(700); ok('踊りをやめられる', !(await get('app.brain.dancing')) && await get('document.querySelector("#dance").textContent') === '踊る');
+  }
+  if (part.includes('b')) {
   // 引く
   const z0 = await get('app.view.zoom'); if (phone) { const a = await p.touchscreen.touchStart(80, 300), c = await p.touchscreen.touchStart(310, 300); for (let i = 1; i <= 8; i++) { await a.move(80 + i * 12, 300); await c.move(310 - i * 12, 300); } await a.end(); await c.end(); } else { await p.mouse.move(w / 2, h * .3); for (let i = 0; i < 14; i++) await p.mouse.wheel({ deltaY: 100 }); }
   await wait(1500); ok('引いて見られる', await get('app.view.zoom') > z0 * 1.5, `${z0.toFixed(1)}から${(await get('app.view.zoom')).toFixed(1)}`); await shot('9');
