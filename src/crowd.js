@@ -3,10 +3,10 @@ import { guests } from './stages/train-layout.js';
 const SIZE = 38;
 export function createCrowd(world, brain) {
   const list = guests.map((g, i) => i).filter((i) => guests[i].pose === 'stand' && guests[i].act !== 'child'), slot = new Map(list.map((g, k) => [g, k]));
-  let worker = null, up = false, seq = 0, busy = false, debt = 0, out = null, last = { seq: 0 }, dance = null;
-  const drop = () => { worker?.terminate(); worker = null; up = false; out = null; };
+  let worker = null, up = false, dead = false, seq = 0, busy = false, debt = 0, out = null, last = { seq: 0 }, dance = null;
+  const drop = () => { dead = true; worker?.terminate(); worker = null; up = false; out = null; };
   const c = {
-    onEvent: null, onDown: null, get on() { return !!out; },
+    onEvent: null, onDown: null, get on() { return !!out; }, get dead() { return dead; },
     body: (i) => out && slot.has(i) ? out.subarray(slot.get(i) * SIZE, slot.get(i) * SIZE + SIZE) : null,
     // 踊りの相手が、広間の前にそろったか
     ready: () => !up || (last.dance === dance && last.ready),

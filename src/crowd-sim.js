@@ -25,6 +25,8 @@ export function createCrowd(mj, g1, weights, { guests, solids, random = Math.ran
   };
   const hold = (p) => { const { w, at } = p, dx = at.x - w.x, dy = at.y - w.y, a = Math.cos(w.yaw), s = Math.sin(w.yaw), e = wrap(at.yaw - w.yaw), d = Math.hypot(dx, dy); p.moving = p.moving ? d > .06 || Math.abs(e) > .1 : d > .17 || Math.abs(e) > .3; if (!p.moving) return w.cmd.fill(0); w.cmd[0] = clamp((dx * a + dy * s) * 1.6, .3); w.cmd[1] = clamp((-dx * s + dy * a) * 1.6, .25); w.cmd[2] = clamp(e * 2, .9); };
   const walk = (p) => {
+    // 4秒たっても進んでいなければ、道を選び直す
+    if (!p.mark || p.mark.t0 !== p.t0) p.mark = { t0: p.t0, t: p.t, x: p.w.x, y: p.w.y, yaw: p.w.yaw }; if (p.t - p.mark.t > 4) { const stuck = Math.hypot(p.w.x - p.mark.x, p.w.y - p.mark.y) < .12 && Math.abs(wrap(p.w.yaw - p.mark.yaw)) < .3; if (stuck) return send(p, p.at, p.then); p.mark = { t0: p.t0, t: p.t, x: p.w.x, y: p.w.y, yaw: p.w.yaw }; }
     const { w } = p, [x, y] = p.path[0], dx = x - w.x, dy = y - w.y, d = Math.hypot(dx, dy), e = wrap(Math.atan2(dy, dx) - w.yaw);
     if (d < (p.path.length > 1 ? .2 : .15)) { p.path.shift(); if (!p.path.length) { w.cmd.fill(0); p.then ? p.then(p) : enter(p, 'stay', 12 + random() * 20); } return; }
     if (Math.abs(e) > .7) { w.cmd[0] = w.cmd[1] = 0; w.cmd[2] = clamp(e * 2, 1); } else { w.cmd[0] = .48 * Math.min(1, .35 + d) * Math.cos(e); w.cmd[1] = clamp(Math.sin(e) * d, .15); w.cmd[2] = clamp(e * 2, 1); }
@@ -39,7 +41,8 @@ export function createCrowd(mj, g1, weights, { guests, solids, random = Math.ran
   c.nextRound = () => { if (c.play) c.play = { phase: 'gather', fake: -1, rec: [], n: 0, before: c.play.fake }; };
   c.endGame = () => { if (!c.play) return; c.play = null; for (const p of people) if (p.state === 'line' || p.state === 'walk') { p.at = { x: p.w.x, y: p.w.y, yaw: -Math.PI / 2 }; enter(p, 'rest', 1 + p.i * 1.5); } };
   const referee = () => {
-    const g = c.play, still = (p) => p.state === 'line' && Math.hypot(p.w.x - p.line.x, p.w.y - p.line.y) < .28; if (g.phase === 'gather') { g.n = people.every(still) ? g.n + 1 : 0; if (g.n > 45) { const list = people.filter((p) => p.i !== g.before); g.fake = list[Math.floor(random() * list.length)].i; g.phase = 'record'; } }
+    const g = c.play, still = (p) => p.state === 'line' && Math.hypot(p.w.x - p.line.x, p.w.y - p.line.y) < .28; if (g.phase === 'gather') { g.t = (g.t ?? 0) + STEP; const here = people.filter(still); g.n = here.length === people.length || (g.t > 30 && here.length >= 2) ? g.n + 1 : 0; if (g.n > 45) { const rest = here.filter((p) => p.i !== g.before), list = rest.length ? rest : here; // 長く待ってもそろわなければ、いる人だけで始める
+      g.fake = list[Math.floor(random() * list.length)].i; g.phase = 'record'; } }
     else if (g.phase === 'record') { const p = people[g.fake]; if (!still(p)) { g.phase = 'gather'; g.n = 0; g.rec = []; g.fake = -1; } else { g.rec.push(Float64Array.from(p.w.data.qpos.subarray(0, 36))); if (g.rec.length === REC) { g.phase = 'guess'; g.n = 0; } } }
     else g.n++;
   };

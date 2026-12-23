@@ -14,7 +14,7 @@ export function createOdd(el, { world, brain, crowd, view, setSway, diary, brake
     tap(x, y) { if (phase !== 'guess') return; let best = -1, d = innerWidth < 600 ? 46 : 80; for (const i of crowd.list) { const b = crowd.body(i); if (!b) continue; scene.localToWorld(v.set(b[0], .85, -b[1])).project(camera); const px = Math.abs((v.x + 1) / 2 * innerWidth - x), py = Math.abs((1 - v.y) / 2 * innerHeight - y); if (px < d && py < innerHeight * .4) { d = px; best = i; } } if (best >= 0) o.answer(best); },
     // 録画だった乗客の、画面での位置。印を付けるのに使う
     get reveal() { const g = crowd.play; return on && phase === 'told' && g && g.fake >= 0 ? crowd.body(g.fake) : null; },
-    update(dt) { if (!on) return; if (!crowd.on) return o.stop(); if (phase === 'wait') { waited += dt; if (crowd.play?.phase === 'guess') { phase = 'guess'; setSway(LEVELS[round]); show(`第${round + 1}問。踏ん張っていない乗客を1人、押してください`); buttons(true, false); } else if (waited > 75) { show('乗客がそろいませんでした。もう一度始めてください'); } } },
+    update(dt) { if (!on) return; if (!crowd.on) return o.stop(); if (phase === 'wait') { waited += dt; if (crowd.play?.phase === 'guess') { phase = 'guess'; setSway(LEVELS[round]); show(`第${round + 1}問。踏ん張っていない乗客を1人、押してください`); buttons(true, false); } else if (waited > 75) { waited = 0; crowd.call('game'); show('乗客が並び直しています'); } } },
   };
   el.brakeButton.addEventListener('click', () => { if (used || phase !== 'guess') return; if (brake() === false) return; used = true; el.brakeButton.hidden = true; });
   el.nextButton.addEventListener('click', () => { if (round === LEVELS.length - 1) return o.stop(); round++; crowd.call('nextRound'); ask(); }); el.endButton.addEventListener('click', () => o.stop());

@@ -75,6 +75,10 @@
     <form method="dialog"><button autofocus>車内へ戻る</button></form>
   </div>
 </dialog>
+<script>
+  // 始められなかったときは、理由と、できることを出す
+  for (const n of ['error', 'unhandledrejection']) addEventListener(n, (e) => { if (document.body.classList.contains('ready')) return; const m = String(e.message || (e.reason && e.reason.message) || ''); document.getElementById('loading').textContent = /webgl/i.test(m) ? 'この端末では3Dの表示を始められませんでした。別のブラウザか、PCで開いてください。' : '車内を用意できませんでした。通信を確かめて、ページを読み込み直してください。'; });
+</script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

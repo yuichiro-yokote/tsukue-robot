@@ -43,7 +43,7 @@ export function createUI({ pet, crowd, passengers, T, canvas, camera, scene, wor
   $('#play').addEventListener('click', () => games.showModal()); games.addEventListener('click', (e) => { if (e.target === games) games.close(); });
   $('#brake').addEventListener('click', () => { games.close(); learned(); if (brake() === false) say('列車が速さを取り戻すまで待ってください'); });
   driveButton.addEventListener('click', () => { games.close(); learned(); odd.stop(); drive(!pet.driven); });
-  $('#odd').addEventListener('click', () => { games.close(); if (brain.dancing || brain.spot?.name === 'dance') return say('踊りが終わってから始めてください'); if (!crowd.on) return say('この端末では、乗客の物理計算を動かせませんでした'); learned(); if (pet.driven) drive(false); odd.start(); });
+  $('#odd').addEventListener('click', () => { games.close(); if (brain.dancing || brain.spot?.name === 'dance') return say('踊りが終わってから始めてください'); if (!crowd.on) return say(crowd.dead ? 'この端末では、乗客の物理計算を動かせませんでした' : '乗客が支度をしています。少し待ってから、もう一度押してください'); learned(); if (pet.driven) drive(false); odd.start(); });
   $('#diary').addEventListener('click', () => { games.close(); diary.show(); $('#log').showModal(); }); $('#log').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
   const who = (i) => ['窓辺の乗客', '', '話し好きの乗客', '聞き上手の乗客', '写真機の乗客'][i - 8] || '乗客';
   crowd.onEvent = ((f) => (e) => { f(e); if (e.type === 'fall') diary.add(`${who(e.i)}が転んだ。`, 'fall'); })(crowd.onEvent); passengers.onHat = (p) => diary.add(`Go2が、${who(passengers.people.indexOf(p))}の帽子を届けた。`, 'hat');
