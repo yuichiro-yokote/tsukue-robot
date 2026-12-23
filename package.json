@@ -1,0 +1,17 @@
+{
+  "name": "tsukue-robot",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@mujoco/mujoco": "4.2.0",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0"
+  },
+  "scripts": {
+    "check": "node --permission --allow-fs-read=. tools/check-physics.mjs",
+    "prepublish_check": "node tools/prepublish.mjs"
+  }
+}

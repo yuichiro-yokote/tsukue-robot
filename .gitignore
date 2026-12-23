@@ -1,0 +1,8 @@
+node_modules/
+.cache/
+shots/
+.claude/
+.githooks/
+.private/
+CLAUDE.md
+作業ログ.md
