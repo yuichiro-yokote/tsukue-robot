@@ -14,12 +14,14 @@ const LOOKOUT = () => ({ left_shoulder_pitch: .75, left_shoulder_roll: .12, left
 // 検札（ひじから先だけを前に出す。腕を伸ばすと重心が前へ寄り、座席に当たって転ぶ）：敬礼して、切符を受け取り、はさみを2回入れて、もう一度敬礼する
 const SNIP = [2.5, 3.2], PUNCH = (t) => t < 1.2 || t > 4.3 ? SALUTE() : { right_shoulder_pitch: .12, right_shoulder_roll: -.08, right_shoulder_yaw: .3, right_elbow: -.1 + (SNIP.some((s) => t > s && t < s + .16) ? -.2 : 0), left_shoulder_pitch: .12, left_shoulder_roll: .08, left_shoulder_yaw: -.3, left_elbow: -.05 };
 const BOW = (t) => ({ waist_pitch: .42 * Math.sin(Math.min(1, t / 1.8) * Math.PI), right_shoulder_pitch: -.2, right_shoulder_yaw: .9, right_elbow: -.2 });
+// 起き上がったら、上着のほこりを払い、帽子を直して、敬礼する
+const TIDY = (t) => t < 1.5 ? { left_shoulder_pitch: -.1, left_shoulder_roll: .1, left_shoulder_yaw: -.5, left_elbow: -.35 + .22 * Math.sin(t * 13), right_shoulder_pitch: -.1, right_shoulder_roll: -.1, right_shoulder_yaw: .5, right_elbow: -.35 - .22 * Math.sin(t * 13) } : t < 2.9 ? { ...SALUTE(), waist_yaw: .12 * Math.sin((t - 1.5) * 5) } : SALUTE();
 const LEND = (t) => ({ waist_pitch: .2 * Math.min(1, t), right_shoulder_pitch: -.35, right_shoulder_roll: -.15, right_shoulder_yaw: .1, right_elbow: .55 });
 const DOZE = (t) => ({ waist_pitch: .2 + .05 * Math.sin(t * 1.3), left_shoulder_pitch: .15, right_shoulder_pitch: .15, left_elbow: 1.25, right_elbow: 1.25 });
 
 export function createBrain(w, { random = Math.random } = {}) {
   const pick = (a) => a[Math.floor(random() * a.length)];
-  const b = { state: 'idle', until: 1.5, path: [], spot: null, hold: null, manual: null, t: 0, eyes: 1, look: [0, 0], falls: 0, lastSpot: null, guest: -1, snips: 0, dancing: null };
+  const b = { state: 'idle', until: 1.5, path: [], spot: null, hold: null, manual: null, t: 0, eyes: 1, look: [0, 0], falls: 0, lastSpot: null, guest: -1, snips: 0, helps: 0, keep: false, dancing: null };
   let pose = null, poseStart = 0;
   const setPose = (f) => { b.prop = f === CLOCK ? 'watch' : f === PUNCH ? 'punch' : null; if (pose !== f) { pose = f; poseStart = b.t; } };
   b.goTo = (spot) => {
@@ -57,6 +59,7 @@ export function createBrain(w, { random = Math.random } = {}) {
     const s = w.x < x ? -1 : 1, X = Math.max(LEFT + .4, Math.min(RIGHT - .4, x + s * .95)); b.goTo({ name: 'help', x: X, y: AISLE, yaw: Math.atan2(y - AISLE, x - X) }); b.next = LEND; return true; };
   b.poses = { BOW, PUNCH, WAVE, SALUTE, POINT, CLOCK, LOOKOUT, DOZE };
   const next = () => {
+    if (b.keep) return enter('watch', 3); // その場で見守る
     // 揺れが強いときは、両手がふさがる検札を休む
     const near = b.lastSpot, list = spots.filter((s) => s !== near && Math.abs(s.x - w.x) < 6.5), r = random();
     const kind = r < .4 && w.level <= 1.5 ? 'check' : r < .64 ? 'window' : r < .9 ? 'glass' : 'rest'; const s = list.filter((s) => s.name === kind);
@@ -73,12 +76,13 @@ export function createBrain(w, { random = Math.random } = {}) {
     b.t += dt; b.eyes += ((b.state === 'rest' ? .12 : 1) - b.eyes) * Math.min(1, dt * 3);
     if (w.rising) { b.state = 'rise'; return; }
     if (w.fallen) {
+      if (b.state !== 'fallen') b.again = !b.dancing && b.spot?.name === 'dance' ? b.program?.id : null; // 踊りに向かう途中で転んだら、起きてから向かい直す
       b.dancing = null; w.stopDance(); if (b.state !== 'fallen') { b.state = 'fallen'; b.falls++; b.t0 = b.t; setPose(null); } w.cmd.fill(0); w.poseW.fill(0);
       // 少し寝ころんでから、家具のない所で立ち上がる
       if (b.t - b.t0 > 1.6) { const i = Math.max(0, Math.min(ROOMS - 1, Math.round(w.x / PITCH))), x = Math.max(LEFT + .4, Math.min(RIGHT - .4, w.x)); inRoom(w.y) ? w.standUp(i * PITCH, -.6) : w.standUp(x, AISLE); }
       return;
     }
-    if (b.state === 'rise') { b.state = 'idle'; b.greet(); b.next = SALUTE; }
+    if (b.state === 'rise') { b.state = 'idle'; const id = b.again; b.again = null; if (!id || !b.dance(id)) { b.greet(true); b.next = TIDY; } }
     if (b.dancing && (b.manual || b.state !== 'dance')) { b.dancing = null; w.stopDance(); }
     if (b.bow && b.t > b.bow) { b.bow = 0; if (b.state === 'wave') setPose(BOW); }
     if (b.manual) { b.state = 'manual'; setPose(null); w.cmd[0] = b.manual[0]; w.cmd[1] = b.manual[1]; w.cmd[2] = b.manual[2]; b.until = b.t + 3; }
@@ -95,7 +99,7 @@ export function createBrain(w, { random = Math.random } = {}) {
       if (b.t - b.t0 > 45) { b.state = 'idle'; b.until = b.t + 1; }
     } else if (b.state === 'turn') {
       holdAt(...b.hold, b.spot.yaw); if (Math.abs(wrap(b.spot.yaw - w.yaw)) < .25 || b.t - b.t0 > 12) {
-        if (b.spot.name === 'window') { enter('window', 9 + random() * 8); setPose(LOOKOUT); } else if (b.spot.name === 'dance') { if (b.moves.has(b.program?.id) && (b.crewReady() || b.t - b.t0 > 14) && Math.hypot(w.cmd[0], w.cmd[1], w.cmd[2]) < .3) begin(); } else if (b.spot.name === 'check') { enter('check', 5.6); setPose(PUNCH); b.guest = b.spot.seat; b.cut = 0; } else if (b.spot.name === 'rest') { enter('rest', 10 + random() * 8); setPose(DOZE); } else { enter('wave', 4.5); setPose(b.next ?? pick([WAVE, SALUTE, SALUTE, POINT, CLOCK])); b.next = null; }
+        if (b.spot.name === 'window') { enter('window', 9 + random() * 8); setPose(LOOKOUT); } else if (b.spot.name === 'dance') { if (b.moves.has(b.program?.id) && (b.crewReady() || b.t - b.t0 > 14) && Math.hypot(w.cmd[0], w.cmd[1], w.cmd[2]) < .3) begin(); } else if (b.spot.name === 'check') { enter('check', 5.6); setPose(PUNCH); b.guest = b.spot.seat; b.cut = 0; } else if (b.spot.name === 'rest') { enter('rest', 10 + random() * 8); setPose(DOZE); } else { if (b.spot.name === 'help') b.helps++; enter('wave', 4.5); setPose(b.next ?? pick([WAVE, SALUTE, SALUTE, POINT, CLOCK])); b.next = null; }
       }
     } else if (b.state === 'dance') {
       const D = b.dancing, d = D.d, m = b.moves.get(d.id); D.t = Math.max(0, w.dancer.frame * .02) + (D.round - 1) * (m.sec + .7); D.beat = Math.max(0, (D.t - d.off) * d.bpm / 60);

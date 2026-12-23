@@ -27,10 +27,10 @@ const [mj, g1, weights, mesh, lite, dogMeta, dogMesh, stage] = await Promise.all
 const world = createWorld(mj, g1, weights, { solids, level: +(Q.get('sway') ?? 1) }); world.reset(+(Q.get('x') ?? 1.4), AISLE, 0);
 const robot = createRobotView(g1, mesh, world), brain = createBrain(world);
 brain.load = async (d) => { const [meta, data] = await Promise.all([get(`assets/dance/${d.file}.json`, 'json'), get(`assets/dance/${d.file}.bin`, 'arrayBuffer')]); return readDance(meta, data); };
- stage.car.add(robot.root); const passengers = createPassengers(g1, mesh, lite, robot, world); stage.car.add(passengers.root); const crowd = createCrowd(world, brain); passengers.crowd = crowd; brain.crewReady = crowd.ready; brain.others = crowd.others; brain.onDance = crowd.dance; crowd.onEvent = (e) => { if (e.type === 'fall') passengers.drop(e.i); }; crowd.onDown = (i, x, y) => brain.help(x, y); const go2 = createGo2(dogMeta, dogMesh), pet = createPet(go2, world); stage.car.add(go2.root);
+ stage.car.add(robot.root); const passengers = createPassengers(g1, mesh, lite, robot, world); stage.car.add(passengers.root); const crowd = createCrowd(world, brain); passengers.crowd = crowd; brain.crewReady = crowd.ready; brain.others = crowd.others; brain.onDance = crowd.dance; crowd.onEvent = (e) => { if (e.type === 'fall') passengers.drop(e.i); }; crowd.onDown = (i, x, y) => brain.help(x, y); const go2 = createGo2(dogMeta, dogMesh), pet = createPet(go2, world); stage.car.add(go2.root); passengers.dog = pet; pet.people = crowd.others;
 if (Q.has('phase')) stage.phase = +Q.get('phase');
 const view = { x: world.x, vx: 0, zoom: +(Q.get('zoom') ?? 1), z: +(Q.get('zoom') ?? 1), t: 0, dist: 7, px: .001 };
-const sound = createSound(), ui = createUI({ T, canvas: $('#view'), camera, scene: stage.car, world, brain, stage, sound, view }), calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1;
+const sound = createSound(), ui = createUI({ pet, crowd, passengers, T, canvas: $('#view'), camera, scene: stage.car, world, brain, stage, sound, view }), calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1;
 let quality = 1; // 遅い端末では、描く細かさを自動で下げる
 function resize() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.6 : 1.75) * quality); renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = 30; const t = Math.tan(camera.fov * Math.PI / 360); view.dist = Math.max(1.5 / t, 1.45 / (t * camera.aspect)); view.px = 2 * t / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
@@ -39,7 +39,7 @@ function tick(dt) {
   debt = Math.min(debt + dt, .1); while (debt >= .02) { brain.step(.02); world.step(); debt -= .02; }
   view.t += dt; const sinceBrake = world.t - world.brakeAt; speed += ((sinceBrake < BRAKE_SEC ? 5 : 15) - speed) * Math.min(1, dt * (sinceBrake < BRAKE_SEC ? 1.6 : .35)); travelled += dt * speed; crowd.update(dt); const s = world.sway;
   view.z += (view.zoom - view.z) * Math.min(1, dt * 5); const away = view.dist * view.z;
-  focus.set(world.x, .8, -world.y); const half = away * Math.tan(camera.fov * Math.PI / 360) * camera.aspect, lo = LEFT - .2 + half, hi = RIGHT + .2 - half, mid = (LEFT + RIGHT) / 2, want = lo <= hi ? Math.max(lo, Math.min(hi, world.x)) : Math.min(mid + (half + mid - RIGHT - .2) * 1.3, Math.max((RIGHT - 9) / 2, RIGHT + 16 - half)); // 引くと機関車へ、もっと引くと列車の全体へ寄せる
+  const lead = pet.driven ? pet : world, leadX = view.hold ?? lead.x; focus.set(world.x, .8, -world.y); const half = away * Math.tan(camera.fov * Math.PI / 360) * camera.aspect, lo = LEFT - .2 + half, hi = RIGHT + .2 - half, mid = (LEFT + RIGHT) / 2, want = lo <= hi ? Math.max(lo, Math.min(hi, leadX)) : Math.min(mid + (half + mid - RIGHT - .2) * 1.3, Math.max((RIGHT - 9) / 2, RIGHT + 16 - half)); // 引くと機関車へ、もっと引くと列車の全体へ寄せる
   view.x += (want - view.x) * Math.min(1, dt * 1.6);
   camera.position.set(view.x, 1.45 + (view.z - 1) * .5, FRONT + away); camera.lookAt(view.x, 1.1 + (view.z - 1) * .62, 0); if (view.free) { const [a, b, f] = view.free; camera.position.set(world.x + a[0], a[1], -world.y + a[2]); camera.lookAt(world.x + b[0], b[1], -world.y + b[2]); }
   if (!Q.has('still') || Q.has('ui')) ui.update(dt);

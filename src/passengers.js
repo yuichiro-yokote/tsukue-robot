@@ -65,15 +65,22 @@ export function createPassengers(g1, buffer, lite, robot, world) {
     return { hat, home: hat.position.clone(), homeQ: hat.quaternion.clone(), off: null, seat, look, gear, paper, card, cup, size: seat.size ?? 1, x: seat.x, y: seat.y, yaw: seat.yaw, a: 0, va: 0, b: 0, vb: 0, give: 0, turn: 0, t: i * 7.3, k: 34 + 7 * (i % 3) };
   });
   const q = {}, m4 = new T.Matrix4(), mat = (id, g) => { const p = data.xpos, r = data.xmat, a = id * 3, b = id * 9, k = g.size; return m4.set(r[b] * k, r[b + 1] * k, r[b + 2] * k, g.x + (p[a] - g.x) * k, r[b + 3] * k, r[b + 4] * k, r[b + 5] * k, g.y + (p[a + 1] - g.y) * k, r[b + 6] * k, r[b + 7] * k, r[b + 8] * k, p[a + 2] * k, 0, 0, 0, 1); }; // 子どもは、足もとを中心に縮める
-  const api = { root, people, crowd: null };
+  const api = { root, people, crowd: null, dog: null, alarm: null };
   // 転ぶと帽子が飛ぶ。落ちて転がり、起き上がったら頭へ戻る
-  api.drop = (i) => { const p = people[i]; if (p.off) return; root.updateWorldMatrix(true, false); p.gear.updateWorldMatrix(false, true); root.attach(p.hat); const s = Math.random() < .5 ? -1 : 1; p.off = { v: [s * (.5 + Math.random() * .6), -.3 - Math.random() * .3, 1.3], spin: s * 5, back: 0, from: null }; };
-  const fly = (p, dt, down) => {
-    const o = p.off, h = p.hat.position; if (!down) o.back += dt;
+  api.drop = (i) => { const p = people[i]; if (p.off) return; root.updateWorldMatrix(true, false); p.gear.updateWorldMatrix(false, true); root.attach(p.hat); const s = Math.random() < .5 ? -1 : 1; api.alarm = { i, t: 0, x: p.x, y: p.y }; p.off = { t: 0, carry: -1, v: [s * (.5 + Math.random() * .6), -.3 - Math.random() * .3, 1.3], spin: s * 5, back: 0, from: null }; };
+  const up3 = new T.Vector3(0, 0, 1), fly = (p, dt, down) => {
+    const o = p.off, h = p.hat.position, d = api.dog; o.t += dt;
+    // Go2 が帽子を見つけたら、背中に乗せて持ち主の前まで運ぶ。遅いときは、待たずに頭へ戻す
+    if (d && !d.driven && !d.errand && o.t > 1.1 && o.t < 4 && world.level <= 3 && Math.abs(h.x - d.x) < 8) d.errand = p;
+    const mine = d?.errand === p; if (mine && (d.driven || o.t > 34)) d.errand = null;
+    if (mine) { const goal = o.carry < 0 ? h.x : p.x; if (Math.abs(d.x - goal) > .3) { if (d.plan === 'rest') d.call(goal); } else if (o.carry < 0) { o.carry = 0; o.pick = h.clone(); } else if (!down) { d.errand = null; o.back = .9; api.onHat?.(p); } }
+    if (!down && (d?.errand !== p || o.back >= .9)) o.back += dt;
+    if (o.carry >= 0 && !o.from) { o.carry = Math.min(1, o.carry + dt * 2.2); const k = o.carry; h.set(d.x - .05 * Math.cos(d.yaw), d.y - .05 * Math.sin(d.yaw), .4); h.lerpVectors(o.pick, h.clone(), k); h.z += .25 * Math.sin(k * Math.PI); p.hat.quaternion.setFromAxisAngle(up3, d.yaw); if (o.back <= .9) return; }
     if (o.back > .9) { if (!o.from) { p.gear.updateWorldMatrix(true, false); p.gear.attach(p.hat); o.from = { p: h.clone(), q: p.hat.quaternion.clone() }; } const k = step(.9, 1.6, o.back); h.lerpVectors(o.from.p, p.home, k); h.z += .12 * Math.sin(k * Math.PI); p.hat.quaternion.slerpQuaternions(o.from.q, p.homeQ, k); if (k >= 1) { h.copy(p.home); p.hat.quaternion.copy(p.homeQ); p.off = null; } return; }
     o.v[2] -= 9.8 * dt; h.x += o.v[0] * dt; h.y += o.v[1] * dt; h.z += o.v[2] * dt; if (h.z < .02) { h.z = .02; o.v[2] = o.v[2] < -.5 ? -o.v[2] * .35 : 0; const f = Math.exp(-dt * 2.2); o.v[0] *= f; o.v[1] *= f; o.spin *= f; } h.y = Math.max(-2.85, Math.min(h.y, Math.max(-1.2, p.y))); p.hat.rotateZ(o.spin * dt);
   };
   api.update = (dt, sway, brain) => {
+    const al = api.alarm; if (al && (al.t += dt) > 5.5) api.alarm = null;
     people.forEach((p, i) => {
       p.t += dt; const f = Math.cos(p.yaw), checking = brain.guest === i;
       // 揺れの力を、座っている向きに直して受ける
@@ -83,7 +90,8 @@ export function createPassengers(g1, buffer, lite, robot, world) {
       const dx = world.x - p.x, dy = world.y - p.y, near = Math.hypot(dx, dy), aim = Math.atan2(dy, dx) - p.yaw, rel = aim - Math.round(aim / 2 / Math.PI) * 2 * Math.PI;
       const act = p.seat.act, seated = p.seat.pose === 'sit', c = (p.t + (p.seat.late ?? 0)) % 11, ease = (a, b, w = .7) => step(a, a + w, c) * (1 - step(b - w, b, c));
       const busy = ['read', 'doze', 'gaze', 'child', 'photo'].includes(act), idle = act === 'chat' ? 0 : act === 'photo' ? .35 * Math.sin(p.t * .31) : act === 'gaze' || act === 'child' ? .22 * Math.sin(p.t * .27) : busy ? 0 : f * .55 * step(-.1, .5, Math.sin(p.t * .19)) + .1 * Math.sin(p.t * .43);
-      const want = checking || (world.fallen && near < 4.5 && act !== 'doze') || (near < 1.7 && !busy && act !== 'chat') || (brain.dancing && !seated && near < 5) ? Math.max(-1, Math.min(1, rel * .75)) : idle; p.turn += (want - p.turn) * Math.min(1, dt * 2.2);
+      const saw = api.alarm && !checking && act !== 'doze' && i !== api.alarm.i && Math.hypot(api.alarm.x - p.x, api.alarm.y - p.y) < 5 && api.alarm.t > .3 + (i * .37) % .8, sr = saw ? Math.atan2(api.alarm.y - p.y, api.alarm.x - p.x) - p.yaw : 0; // 転んだ人のほうを、1人ずつ少し遅れて見る
+      const want = saw ? Math.max(-1, Math.min(1, (sr - Math.round(sr / 2 / Math.PI) * 2 * Math.PI) * .75)) : checking || (world.fallen && near < 4.5 && act !== 'doze') || (near < 1.7 && !busy && act !== 'chat') || (brain.dancing && !seated && near < 5) ? Math.max(-1, Math.min(1, rel * .75)) : idle; p.turn += (want - p.turn) * Math.min(1, dt * 2.2);
       for (const n of JOINTS) q[n] = 0; Object.assign(q, seated ? SIT : STAND); const mix = (o, k) => { if (k > .001) for (const key in o) q[key] += (o[key] - q[key]) * k; }; let bow = 0;
       if (act === 'read') mix(READ, 1); else if (act === 'tea') { mix(HOLD, 1); mix(SIP, ease(4, 7.5, 1)); } else if (act === 'gaze') mix(BEHIND, 1); else if (act === 'photo') mix(CAMERA, 1);
       else if (act === 'child') { mix(REACH, 1); const hop = Math.max(0, Math.sin(p.t * 5)) * ease(3, 5.5); q.left_knee += .25 * hop; q.right_knee += .25 * hop; q.left_hip_pitch -= .12 * hop; q.right_hip_pitch -= .12 * hop; }

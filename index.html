@@ -23,7 +23,7 @@
   </fieldset>
   <button id="where" type="button" aria-haspopup="dialog">行き先 <b id="here">田園</b></button>
   <button id="dance" type="button" aria-haspopup="dialog">踊る</button>
-  <button id="brake" type="button">急ブレーキ</button>
+  <button id="play" type="button" aria-haspopup="dialog">遊ぶ</button>
   <button id="sound" type="button" aria-pressed="false">音を出す</button>
   <button id="about" type="button">作品について</button>
 </div>
@@ -33,6 +33,25 @@
   <div id="dances"></div>
   <form method="dialog"><button>閉じる</button></form>
 </dialog>
+<dialog id="games" class="plates" aria-labelledby="gamesTitle">
+  <h2 id="gamesTitle">遊ぶ</h2>
+  <div class="deeds">
+    <button id="brake" type="button"><b>急ブレーキ</b><span>立っている人が、みんなよろけます</span></button>
+    <button id="odd" type="button"><b>まぎれた1体</b><span>踏ん張っていない乗客を見つけます</span></button>
+    <button id="drive" type="button"><b>Go2を動かす</b><span>四足ロボットを歩かせます</span></button>
+    <button id="diary" type="button"><b>車掌日誌</b><span>車内で起きたことを読みます</span></button>
+  </div>
+  <form method="dialog"><button>閉じる</button></form>
+</dialog>
+<dialog id="log" aria-labelledby="logTitle">
+  <div class="paper">
+    <h2 id="logTitle">車掌日誌</h2>
+    <p id="logSum"></p>
+    <ol id="logList"></ol>
+    <form method="dialog"><button autofocus>車内へ戻る</button></form>
+  </div>
+</dialog>
+<div id="quiz" hidden><p id="quizText" role="status"></p><button id="quizBrake" type="button">急ブレーキ（1回だけ）</button><button id="quizNext" type="button">次へ</button><button id="quizEnd" type="button">やめる</button></div>
 <dialog id="board" class="plates" aria-labelledby="boardTitle">
   <h2 id="boardTitle">行き先</h2>
   <p>選ぶと、トンネルを抜けた先がその土地になります。</p>
@@ -48,7 +67,7 @@
       <dt>歩かせる</dt><dd>行き先の床を押します。キーボードでは矢印キー、Q と E で横歩き</dd>
       <dt>引いて見る</dt><dd>マウスホイールか指2本で、機関車から後ろの客車まで見えます</dd>
       <dt>踊らせる</dt><dd>「踊る」から8種類を選べます。ダンサーが踊った動きを、車掌と乗客が物理計算の上でまねています</dd>
-      <dt>急ブレーキ</dt><dd>立っている人が、みんなよろけます。転んだ乗客には車掌が手を貸しに行きます</dd>
+      <dt>遊ぶ</dt><dd>急ブレーキをかける、踏ん張っていない1体を見つける、Go2を動かす、車掌日誌を読む</dd>
       <dt>転ばせる</dt><dd>揺れを「踏ん張る限界」より強くすると、踏みとどまれなくなります</dd>
     </dl>
     <p class="by">作者 Yuichiro Yokote　<a href="https://github.com/yuichiro-yokote/tsukue-robot">しくみと測定結果、使った素材の一覧</a></p>

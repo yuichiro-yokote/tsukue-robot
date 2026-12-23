@@ -3,7 +3,7 @@ import { guests } from './stages/train-layout.js';
 const SIZE = 38;
 export function createCrowd(world, brain) {
   const list = guests.map((g, i) => i).filter((i) => guests[i].pose === 'stand' && guests[i].act !== 'child'), slot = new Map(list.map((g, k) => [g, k]));
-  let worker = null, up = false, busy = false, debt = 0, out = null, last = {}, dance = null;
+  let worker = null, up = false, seq = 0, busy = false, debt = 0, out = null, last = { seq: 0 }, dance = null;
   const drop = () => { worker?.terminate(); worker = null; up = false; out = null; };
   const c = {
     onEvent: null, onDown: null, get on() { return !!out; },
@@ -11,6 +11,9 @@ export function createCrowd(world, brain) {
     // 踊りの相手が、広間の前にそろったか
     ready: () => !up || (last.dance === dance && last.ready),
     dance(d, move) { if (!up) return; dance = d.id; worker.postMessage({ type: 'dance', id: d.id, box: d.box, meta: move.meta, buffer: move.buffer }); },
+    // まぎれた1体の進み具合。fake は乗客の番号
+    get play() { if (last.seq !== seq) return out ? { phase: 'gather', fake: -1 } : null; return out && last.play ? { phase: last.play.phase, fake: last.play.fake < 0 ? -1 : list[last.play.fake] } : null; }, list,
+    call(name) { if (!up) return false; worker.postMessage({ type: 'call', name, seq: ++seq }); return true; },
     others: () => out ? list.map((g, k) => [out[k * SIZE], out[k * SIZE + 1]]) : [],
     update(dt) {
       if (!up) return; if (dance && !brain.dancing && brain.spot?.name !== 'dance') { dance = null; worker.postMessage({ type: 'end' }); }

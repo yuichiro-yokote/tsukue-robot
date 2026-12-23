@@ -38,7 +38,10 @@ try {
   let dark = false; for (let i = 0; i < 100 && !(dark && !(await get('app.stage.scenery.inTunnel'))); i++) { if (!dark && await get('app.stage.scenery.now.inside') > .9) { dark = true; await shot('7'); } await wait(200); }
   ok('トンネルを抜けて着く', dark && await get('app.stage.scenery.place.id') === 'sea', await get('app.stage.scenery.place.id')); await shot('8');
   // 急ブレーキと、物理計算の乗客
-  await press('#brake'); await wait(200); ok('急ブレーキがかかる', await get('app.world.t - app.world.brakeAt') < 3); ok('乗客が物理計算で動く', await get('app.crowd.on')); await wait(1500); await shot('11'); await wait(4000);
+  await press('#play'); await wait(300); ok('遊ぶの一覧が開く', await get('document.querySelector("#games").open')); await shot('12'); await press('#brake'); await wait(200); ok('急ブレーキがかかる', await get('app.world.t - app.world.brakeAt') < 3); ok('乗客が物理計算で動く', await get('app.crowd.on')); await wait(1900); await shot('11'); await wait(4000);
+  // Go2を動かす
+  await press('#play'); await wait(300); await press('#drive'); await wait(300); const dog = await get('app.pet.x'); await get('app.pet.goTo(app.pet.x + (app.pet.x > 7 ? -1.2 : 1.2), -2.2)'); await wait(3500); ok('Go2を動かせる', Math.abs(await get('app.pet.x') - dog) > .6); await shot('13'); await press('#play'); await wait(300); await press('#drive'); await wait(300); ok('車掌の操作に戻る', !(await get('app.pet.driven')));
+  await press('#play'); await wait(300); await press('#diary'); await wait(300); ok('日誌に急ブレーキが載る', (await get('document.querySelector("#logList").textContent')).includes('急ブレーキ')); await shot('14'); await get('document.querySelector("#log").close()');
   // 踊る
   await press('#dance'); await wait(300); ok('踊りの一覧が開く', await get('document.querySelector("#hall").open')); await press('#dances [data-dance=shuffle]'); await wait(300);
   let hall = false; const from = await get('app.brain.t'); for (let i = 0; i < 420 && !(hall = await get('!!app.brain.dancing && app.brain.dancing.beat > 4 && app.stage.ballroom.level > .8')) && await get('app.brain.t') - from < 45; i++) await wait(200); ok('広間の前で踊る', hall, await get('app.brain.state')); ok('曲が鳴っている', await get('app.sound.playing?.id') === 'shuffle'); await shot('10');
