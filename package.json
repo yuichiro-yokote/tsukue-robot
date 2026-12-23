@@ -11,7 +11,12 @@
     "puppeteer-core": "^26.3.0"
   },
   "scripts": {
-    "check": "node --permission --allow-fs-read=. tools/check-physics.mjs",
+    "start": "node tools/serve.mjs",
+    "check": "node --permission --allow-fs-read=. tools/check-life.mjs 1 1",
+    "check:walk": "node --permission --allow-fs-read=. tools/check-walk.mjs",
+    "check:crowd": "node tools/check-crowd.mjs 1 1 1",
+    "check:moves": "node tools/check-moves.mjs assets/dance all 1 1",
+    "log": "node tools/worklog.mjs",
     "prepublish_check": "node tools/prepublish.mjs"
   }
 }

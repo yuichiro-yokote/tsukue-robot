@@ -1,0 +1,71 @@
+/* 車体の塗装（えんじ）と真鍮、そして硬い切符。操作は車体の下の帯に置き、車内を隠さない */
+:root { --body: #1d0907; --brass: #dcae62; --brass-dim: #a98348; --ticket: #cdd9c4; --ink: #1d2a26; --stamp: #a72d24; --mincho: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif; --gothic: "Hiragino Sans", "Yu Gothic Medium", "Yu Gothic", "Noto Sans JP", sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--body); overflow: hidden; color: var(--brass); font: 500 15px/1.6 var(--mincho); -webkit-tap-highlight-color: transparent; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; opacity: 0; transition: opacity 1.4s; }
+.ready #view { opacity: 1; }
+#loading { position: fixed; inset: 0; margin: 0; display: grid; place-items: center; text-align: center; padding: 24px; pointer-events: none; }
+.ready #loading { display: none; }
+#hint { position: fixed; left: 50%; bottom: 74px; translate: -50% 0; margin: 0; padding: 6px 18px; width: max-content; max-width: calc(100vw - 32px); background: rgb(29 9 7 / .82); color: #f0d9ad; text-align: center; pointer-events: none; opacity: 0; transition: opacity .6s; }
+#hint span { display: inline-block; }
+.ready #hint { opacity: 1; } .ready #hint.done { opacity: 0; }
+
+#tip { position: fixed; left: 0; top: 0; margin: 0; padding: 3px 12px; background: rgb(29 9 7 / .88); color: #fff1d0; font: 600 14px/1.6 var(--gothic); border-radius: 3px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s; }
+.ready #tip.on { opacity: 1; }
+#call { position: fixed; left: 50%; top: 26px; translate: -50% 0; margin: 0; padding: 8px 26px; width: max-content; max-width: calc(100vw - 32px); background: #f3ead2; color: #1c2b55; font: 700 20px/1.5 var(--gothic); border-radius: 3px; box-shadow: inset 0 0 0 2px #f3ead2, inset 0 0 0 3.5px #1c2b55; pointer-events: none; opacity: 0; transition: opacity .5s; }
+#call.on { opacity: 1; }
+
+#panel { position: fixed; left: 0; right: 0; bottom: 0; min-height: 60px; padding: 6px max(28px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left)); display: flex; align-items: center; gap: 12px 30px; opacity: 0; transition: opacity 1s .4s; background: linear-gradient(rgb(29 9 7 / 0), rgb(29 9 7 / .75) 40%); }
+.ready #panel { opacity: 1; }
+.sway { display: flex; align-items: center; gap: 14px; }
+#swayWord { min-width: 7.5em; color: #f0d9ad; }
+/* つまみは、枕木の並んだレールの上を動く */
+#sway { appearance: none; -webkit-appearance: none; width: 210px; height: 44px; margin: 0; cursor: grab; background: linear-gradient(var(--brass-dim), var(--brass-dim)) 0 17px / 100% 2px no-repeat, linear-gradient(var(--brass-dim), var(--brass-dim)) 0 26px / 100% 2px no-repeat, repeating-linear-gradient(90deg, #5e4324 0 4px, transparent 4px 14px) 0 13px / 100% 19px no-repeat; }
+#sway::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 34px; height: 21px; border: 0; border-radius: 5px 5px 2px 2px; background: linear-gradient(#8a2018 0 9px, #f0d9ad 9px 11px, #8a2018 11px); box-shadow: 0 0 0 1.5px var(--brass), 0 3px 6px #000a; }
+#sway::-moz-range-thumb { width: 34px; height: 21px; border: 0; border-radius: 5px 5px 2px 2px; background: linear-gradient(#8a2018 0 9px, #f0d9ad 9px 11px, #8a2018 11px); box-shadow: 0 0 0 1.5px var(--brass), 0 3px 6px #000a; }
+#hours { border: 0; margin: 0; padding: 0; display: flex; align-items: center; }
+#hours legend { float: left; padding: 0 10px 0 0; }
+#hours input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+#hours span { display: grid; place-items: center; width: 38px; height: 44px; cursor: pointer; color: var(--brass-dim); border-bottom: 0; }
+#hours input:checked + span { color: #fff1d0; text-shadow: 0 0 12px #ffb95a; font-weight: 700; }
+#panel button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline 1px var(--brass-dim); text-underline-offset: 6px; white-space: nowrap; }
+#panel button:hover, #hours span:hover { color: #fff1d0; }
+#sound { margin-left: auto; }
+:focus-visible, #hours input:focus-visible + span { outline: 2px solid #fff1d0; outline-offset: 2px; }
+
+/* 行き先は、車体の横に差す琺瑯の行先板 */
+#where b { font-weight: 700; color: #fff1d0; margin-left: 6px; display: inline-block; min-width: 5em; text-align: left; }
+.plates { width: min(760px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); overflow: auto; padding: 24px 30px 18px; border: 0; border-top: 3px solid var(--brass); border-bottom: 3px solid var(--brass); background: #3b1010; color: #f0d9ad; }
+.plates::backdrop { background: rgb(12 4 3 / .55); }
+.plates h2 { margin: 0; font: 700 24px/1.4 var(--mincho); } .plates p { margin: 0 0 16px; }
+#places { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 26px; }
+#places h3 { margin: 0 0 8px; font: 500 15px/1.6 var(--mincho); color: var(--brass); }
+.plates div button { display: block; width: 100%; min-height: 44px; margin: 0 0 8px; padding: 0 14px; border: 0; border-radius: 3px; background: #f3ead2; color: #1c2b55; font: 700 17px var(--gothic); text-align: left; cursor: pointer; box-shadow: inset 0 0 0 2px #f3ead2, inset 0 0 0 3.5px #1c2b55; }
+.plates div button:hover { background: #fffaf0; } .plates div button[aria-current=true] { background: #1c2b55; color: #fff; box-shadow: inset 0 0 0 2px #1c2b55, inset 0 0 0 3.5px #f3ead2; }
+#hall { width: min(420px, calc(100vw - 28px)); }
+.plates form { margin: 8px 0 0; } .plates form button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline 1px; text-underline-offset: 6px; }
+
+/* ガラスをたたいた跡 */
+.knock { position: fixed; width: 16px; height: 16px; margin: -8px; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 1.5px #fff6e0, inset 0 0 6px #fff6e0; animation: knock .7s ease-out forwards; }
+@keyframes knock { to { scale: 6; opacity: 0; } }
+
+/* 説明は、車掌がはさみを入れた切符 */
+#ticket { width: min(640px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); padding: 0; border: 0; background: none; overflow: visible; }
+#ticket::backdrop { background: rgb(12 4 3 / .62); }
+.paper { max-height: calc(100dvh - 28px); overflow: auto; padding: 30px 38px 26px 62px; color: var(--ink); font: 500 15px/1.75 var(--gothic); background: repeating-linear-gradient(58deg, #1d2a2609 0 1px, transparent 1px 5px), repeating-linear-gradient(-58deg, #1d2a2609 0 1px, transparent 1px 5px), var(--ticket); -webkit-mask: radial-gradient(circle 15px at 0 50%, #0000 97%, #000); mask: radial-gradient(circle 15px at 0 50%, #0000 97%, #000); }
+.paper h1 { margin: 0 0 10px; font: 700 27px/1.35 var(--gothic); letter-spacing: .06em; }
+.paper p { margin: 0 0 14px; }
+.paper dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 0 0 16px; padding: 12px 0; border-block: 1.5px solid var(--ink); }
+.paper dt { font-weight: 700; } .paper dd { margin: 0; }
+.paper a { color: var(--stamp); text-underline-offset: 4px; }
+.paper .credit { font-size: 12.5px; line-height: 1.7; }
+.paper form { margin: 0; } .paper button { min-height: 44px; padding: 0 22px; border: 0; border-radius: 2px; background: var(--stamp); color: #fff; font: 700 15px var(--gothic); cursor: pointer; }
+.paper button:focus-visible, .paper a:focus-visible { outline-color: var(--ink); }
+
+@media (max-width: 860px) {
+  #panel { flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding-inline: 18px; background: linear-gradient(rgb(29 9 7 / 0), rgb(29 9 7 / .9) 22%); padding-top: 18px; }
+  .sway { flex: 1 1 100%; } #sway { flex: 1; width: auto; min-width: 0; } #swayWord { min-width: 6.5em; } #sound { margin: 0; } #hint { bottom: 132px; } #hours legend { display: none; }
+}
+@media (max-width: 560px) { .plates { padding: 18px 16px 12px; } #places { grid-template-columns: 1fr 1fr; gap: 0 10px; } #places section:last-child { grid-column: 1 / -1; } #places section:last-child div { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; } .plates div button { padding: 0 10px; font-size: 15px; } #where b { min-width: 0; }  .paper { padding: 24px 20px 20px 34px; font-size: 14px; } .paper h1 { font-size: 22px; } .paper dl { grid-template-columns: 1fr; } .paper dd { margin-bottom: 6px; } }
+@media (max-width: 480px) { #about { font-size: 14px; } #hours span { width: 34px; } }
+@media (prefers-reduced-motion: reduce) { #view, #panel, #hint { transition: none; } .knock { animation-duration: .01s; } }

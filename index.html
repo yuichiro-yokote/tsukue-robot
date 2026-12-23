@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>揺れる客車の車掌</title>
+<meta name="description" content="揺れる1930年代の客車で、ロボットの車掌が暮らしています。ガラスをたたくとこちらを見ます。ブラウザの中で物理計算をして、自分で踏ん張りながら歩いています。">
+<meta name="theme-color" content="#1d0907">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235a1712'/%3E%3Cpath d='M5 12q11-8 22 0l-2 4H7z' fill='%2324407f'/%3E%3Cpath d='M7 16h18v2H7z' fill='%23d3a558'/%3E%3Crect x='10' y='19' width='12' height='10' rx='5' fill='%23101216' stroke='%237cc8ff' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="揺れる客車の中で、車掌の帽子をかぶったロボットが歩いている"></canvas>
+<p id="loading" role="status">発車の準備をしています</p>
+<p id="tip" aria-hidden="true"></p>
+<p id="call" role="status"></p>
+<p id="hint"><span>ガラスをたたくと、車掌がこちらを見ます。</span><span>光る床を押すと、そこまで歩きます。</span><span>揺れの強さや行き先も変えられます。</span></p>
+<div id="panel">
+  <label class="sway"><span>揺れ</span><input id="sway" type="range" min="0" max="6" step="0.5" value="1"><output id="swayWord" for="sway">ふつう</output></label>
+  <fieldset id="hours"><legend>時間</legend>
+    <label><input type="radio" name="hour" value="0"><span>夕</span></label><label><input type="radio" name="hour" value="1"><span>夜</span></label><label><input type="radio" name="hour" value="2"><span>朝</span></label><label><input type="radio" name="hour" value="3"><span>昼</span></label>
+  </fieldset>
+  <button id="where" type="button" aria-haspopup="dialog">行き先 <b id="here">田園</b></button>
+  <button id="dance" type="button" aria-haspopup="dialog">踊る</button>
+  <button id="brake" type="button">急ブレーキ</button>
+  <button id="sound" type="button" aria-pressed="false">音を出す</button>
+  <button id="about" type="button">作品について</button>
+</div>
+<dialog id="hall" class="plates" aria-labelledby="hallTitle">
+  <h2 id="hallTitle">ダンスホール</h2>
+  <p>車掌が広間の前まで歩いて踊ります。乗客も2人加わります。曲が流れます。</p>
+  <div id="dances"></div>
+  <form method="dialog"><button>閉じる</button></form>
+</dialog>
+<dialog id="board" class="plates" aria-labelledby="boardTitle">
+  <h2 id="boardTitle">行き先</h2>
+  <p>選ぶと、トンネルを抜けた先がその土地になります。</p>
+  <div id="places"></div>
+  <form method="dialog"><button>閉じる</button></form>
+</dialog>
+<dialog id="ticket" aria-labelledby="ticketTitle">
+  <div class="paper">
+    <h1 id="ticketTitle">揺れる客車の車掌</h1>
+    <p>揺れ続ける客車で、二足歩行ロボット G1 が車掌として暮らしています。動きは録画ではありません。ブラウザの中で物理計算をして、毎秒50回、29個の関節の動かし方を決めながら踏ん張っています。立っている大人の乗客も同じしくみで動きます。転んだあとの起き上がりと、座っている乗客、子ども、四足ロボット Go2 の動きは演出です。</p>
+    <dl>
+      <dt>ガラスをたたく</dt><dd>車内を押すと、こちらを見て敬礼するか手を振ります</dd>
+      <dt>歩かせる</dt><dd>行き先の床を押します。キーボードでは矢印キー、Q と E で横歩き</dd>
+      <dt>引いて見る</dt><dd>マウスホイールか指2本で、機関車から後ろの客車まで見えます</dd>
+      <dt>踊らせる</dt><dd>「踊る」から8種類を選べます。ダンサーが踊った動きを、車掌と乗客が物理計算の上でまねています</dd>
+      <dt>急ブレーキ</dt><dd>立っている人が、みんなよろけます。転んだ乗客には車掌が手を貸しに行きます</dd>
+      <dt>転ばせる</dt><dd>揺れを「踏ん張る限界」より強くすると、踏みとどまれなくなります</dd>
+    </dl>
+    <p class="by">作者 Yuichiro Yokote　<a href="https://github.com/yuichiro-yokote/tsukue-robot">しくみと測定結果、使った素材の一覧</a></p>
+    <p class="credit">客車の3Dモデルは thomas.rynne「1930s Train Cabin」（CC BY 4.0）を加工。ロボットのモデルと歩行ポリシーは Unitree Robotics の公開物を使用。踊りは「G1 Moves」（Experiential Technologies、踊り Jasmine Coro、CC BY 4.0）を加工。曲はこの作品のために作ったもの。プログラムは Claude（AI）と制作。Unitree Robotics とは関係のない個人の作品です。</p>
+    <form method="dialog"><button autofocus>車内へ戻る</button></form>
+  </div>
+</dialog>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

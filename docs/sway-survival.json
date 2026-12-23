@@ -1,0 +1,216 @@
+{
+ "trialsPerPoint": 20,
+ "rampSeconds": 2,
+ "holdSeconds": 20,
+ "level1": {
+  "lateralAccelRms": 0.339,
+  "lateralAccelMax": 0.919,
+  "rollMaxDeg": 1.082
+ },
+ "conditions": [
+  {
+   "key": "stand",
+   "label": "立つ",
+   "results": [
+    {
+     "level": 0,
+     "survived": 20,
+     "trials": 20
+    },
+    {
+     "level": 1,
+     "survived": 20,
+     "trials": 20
+    },
+    {
+     "level": 2,
+     "survived": 20,
+     "trials": 20
+    },
+    {
+     "level": 3,
+     "survived": 20,
+     "trials": 20
+    },
+    {
+     "level": 4,
+     "survived": 18,
+     "trials": 20
+    },
+    {
+     "level": 5,
+     "survived": 16,
+     "trials": 20
+    },
+    {
+     "level": 6,
+     "survived": 4,
+     "trials": 20
+    },
+    {
+     "level": 7,
+     "survived": 1,
+     "trials": 20
+    },
+    {
+     "level": 8,
+     "survived": 0,
+     "trials": 20
+    }
+   ]
+  },
+  {
+   "key": "walk",
+   "label": "歩く",
+   "results": [
+    {
+     "level": 0,
+     "survived": 20,
+     "trials": 20
+    },
+    {
+     "level": 1,
+     "survived": 20,
+     "trials": 20
+    },
+    {
+     "level": 2,
+     "survived": 20,
+     "trials": 20
+    },
+    {
+     "level": 3,
+     "survived": 20,
+     "trials": 20
+    },
+    {
+     "level": 4,
+     "survived": 19,
+     "trials": 20
+    },
+    {
+     "level": 5,
+     "survived": 15,
+     "trials": 20
+    },
+    {
+     "level": 6,
+     "survived": 4,
+     "trials": 20
+    },
+    {
+     "level": 7,
+     "survived": 1,
+     "trials": 20
+    },
+    {
+     "level": 8,
+     "survived": 0,
+     "trials": 20
+    }
+   ]
+  },
+  {
+   "key": "wave",
+   "label": "歩きながら手を振る",
+   "results": [
+    {
+     "level": 0,
+     "survived": 20,
+     "trials": 20
+    },
+    {
+     "level": 1,
+     "survived": 20,
+     "trials": 20
+    },
+    {
+     "level": 2,
+     "survived": 20,
+     "trials": 20
+    },
+    {
+     "level": 3,
+     "survived": 20,
+     "trials": 20
+    },
+    {
+     "level": 4,
+     "survived": 16,
+     "trials": 20
+    },
+    {
+     "level": 5,
+     "survived": 6,
+     "trials": 20
+    },
+    {
+     "level": 6,
+     "survived": 0,
+     "trials": 20
+    },
+    {
+     "level": 7,
+     "survived": 0,
+     "trials": 20
+    },
+    {
+     "level": 8,
+     "survived": 0,
+     "trials": 20
+    }
+   ]
+  },
+  {
+   "key": "wave_raw",
+   "label": "手を振る（対策なし）",
+   "results": [
+    {
+     "level": 0,
+     "survived": 0,
+     "trials": 20
+    },
+    {
+     "level": 1,
+     "survived": 0,
+     "trials": 20
+    },
+    {
+     "level": 2,
+     "survived": 0,
+     "trials": 20
+    },
+    {
+     "level": 3,
+     "survived": 0,
+     "trials": 20
+    },
+    {
+     "level": 4,
+     "survived": 0,
+     "trials": 20
+    },
+    {
+     "level": 5,
+     "survived": 0,
+     "trials": 20
+    },
+    {
+     "level": 6,
+     "survived": 0,
+     "trials": 20
+    },
+    {
+     "level": 7,
+     "survived": 0,
+     "trials": 20
+    },
+    {
+     "level": 8,
+     "survived": 0,
+     "trials": 20
+    }
+   ]
+  }
+ ]
+}
