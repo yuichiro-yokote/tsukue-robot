@@ -1,0 +1,8 @@
+/* 無人島。客車の操作の帯を、海の色に塗り替える */
+.isle { --body: #0f3241; --brass: #d9efe6; --brass-dim: #8fb9b4; }
+.isle #hint { background: rgb(12 42 54 / .82); color: #f4fbf6; }
+.isle #panel { background: linear-gradient(transparent, rgb(9 34 45 / .72) 45%); }
+.isle #panel button:hover, .isle #hours span:hover, .isle #panel a:hover { color: #fff; }
+#back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: inherit; text-decoration: underline 1px var(--brass-dim); text-underline-offset: 6px; white-space: nowrap; }
+.isle #view { cursor: grab; } .isle #view:active { cursor: grabbing; }
+@media (max-width: 640px) { .isle #panel { flex-wrap: wrap; justify-content: center; gap: 0 18px; } .isle #sound { margin-left: 0; } }

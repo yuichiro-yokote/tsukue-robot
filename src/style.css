@@ -45,6 +45,8 @@ html, body { margin: 0; height: 100%; background: var(--body); overflow: hidden;
 #hall { width: min(420px, calc(100vw - 28px)); }
 .plates form { margin: 8px 0 0; } .plates form button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline 1px; text-underline-offset: 6px; }
 
+#board .away { margin: 10px 0 0; } #board .away a { display: inline-flex; align-items: center; min-height: 44px; color: #fff1d0; font-weight: 700; text-underline-offset: 6px; }
+
 /* 遊ぶの一覧と、まぎれた1体の問い */
 #games { width: min(460px, calc(100vw - 28px)); }
 .plates .deeds button { padding: 8px 14px; min-height: 58px; } .deeds b, .deeds span { display: block; } .deeds span { font: 500 14px/1.5 var(--gothic); }

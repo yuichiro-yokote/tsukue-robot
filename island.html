@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>無人島の車掌</title>
+<meta name="description" content="揺れる客車の車掌が、休みの日に無人島を歩いています。砂の傾きに踏ん張りながら歩き、流れ着いた瓶の手紙を読みます。ブラウザの中で物理計算をしています。">
+<meta name="theme-color" content="#123a4a">
+<link rel="stylesheet" href="src/style.css">
+<link rel="stylesheet" href="src/island.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body class="isle">
+<canvas id="view" aria-label="無人島の砂浜を、車掌の帽子をかぶったロボットが歩いている"></canvas>
+<p id="loading" role="status">島へ向かっています</p>
+<p id="call" role="status"></p>
+<p id="hint"><span>砂浜を押すと、そこまで歩きます。</span><span>車掌を押すと、あいさつします。</span><span>なぞると、まわりを見渡せます。</span></p>
+<div id="panel">
+  <fieldset id="hours"><legend>時間</legend>
+    <label><input type="radio" name="hour" value="0"><span>朝</span></label><label><input type="radio" name="hour" value="1" checked><span>昼</span></label><label><input type="radio" name="hour" value="2"><span>夕</span></label><label><input type="radio" name="hour" value="3"><span>夜</span></label>
+  </fieldset>
+  <button id="sound" type="button" aria-pressed="false">波の音を出す</button>
+  <button id="about" type="button">作品について</button>
+  <a id="back" href="index.html">客車へ戻る</a>
+</div>
+<dialog id="ticket" aria-labelledby="ticketTitle">
+  <div class="paper">
+    <h1 id="ticketTitle">無人島の車掌</h1>
+    <p>客車で働く車掌が、休みの日に来た島です。足もとの砂は傾いています。その傾きに合わせて床の向きを変えながら物理計算をし、客車と同じ歩行ポリシーで踏ん張って歩きます。砂の沈み込みと波の力は計算していません。</p>
+    <dl>
+      <dt>歩かせる</dt><dd>砂浜を押します。キーボードでは矢印キー、Q と E で横歩き</dd>
+      <dt>あいさつする</dt><dd>車掌を押すと、敬礼するか手を振ります</dd>
+      <dt>見渡す</dt><dd>なぞると向きが変わり、マウスホイールか指2本で近づきます</dd>
+      <dt>待つ</dt><dd>ときどき瓶が流れ着き、車掌が手紙を読みに行きます</dd>
+    </dl>
+    <p class="by">作者 Yuichiro Yokote　<a href="https://github.com/yuichiro-yokote/tsukue-robot">しくみと測定結果、使った素材の一覧</a></p>
+    <p class="credit">島の3Dモデルは Elin「<a href="https://sketchfab.com/3d-models/tropical-island-f91862f8c38b481aa19edccac851eefb">Tropical Island</a>」（CC BY 4.0）を加工。ロボットのモデルと歩行ポリシーは Unitree Robotics の公開物を使用。</p>
+    <form method="dialog"><button autofocus>島へ戻る</button></form>
+  </div>
+</dialog>
+<script>
+  for (const n of ['error', 'unhandledrejection']) addEventListener(n, (e) => { if (document.body.classList.contains('ready')) return; const m = String(e.message || (e.reason && e.reason.message) || ''); document.getElementById('loading').textContent = /webgl/i.test(m) ? 'この端末では3Dの表示を始められませんでした。別のブラウザで開いてみてください。' : '島に着けませんでした。通信を確かめて、もう一度開いてみてください。'; });
+</script>
+<script type="module" src="src/island.js"></script>
+</body>
+</html>

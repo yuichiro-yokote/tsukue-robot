@@ -19,6 +19,7 @@ const TIDY = (t) => t < 1.5 ? { left_shoulder_pitch: -.1, left_shoulder_roll: .1
 const LEND = (t) => ({ waist_pitch: .2 * Math.min(1, t), right_shoulder_pitch: -.35, right_shoulder_roll: -.15, right_shoulder_yaw: .1, right_elbow: .55 });
 const DOZE = (t) => ({ waist_pitch: .2 + .05 * Math.sin(t * 1.3), left_shoulder_pitch: .15, right_shoulder_pitch: .15, left_elbow: 1.25, right_elbow: 1.25 });
 
+export { WAVE, SALUTE, POINT, LOOKOUT, BOW };
 export function createBrain(w, { random = Math.random } = {}) {
   const pick = (a) => a[Math.floor(random() * a.length)];
   const b = { state: 'idle', until: 1.5, path: [], spot: null, hold: null, manual: null, t: 0, eyes: 1, look: [0, 0], falls: 0, lastSpot: null, guest: -1, snips: 0, helps: 0, keep: false, dancing: null };

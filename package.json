@@ -15,6 +15,7 @@
     "check": "node --permission --allow-fs-read=. tools/check-life.mjs 1 1",
     "check:walk": "node --permission --allow-fs-read=. tools/check-walk.mjs",
     "check:crowd": "node tools/check-crowd.mjs 1 1 1",
+    "check:island": "node tools/check-island.mjs 1 60 && node tools/check-island-view.mjs",
     "check:moves": "node tools/check-moves.mjs assets/dance all 1 1",
     "log": "node tools/worklog.mjs",
     "prepublish_check": "node tools/prepublish.mjs"

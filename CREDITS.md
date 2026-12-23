@@ -10,6 +10,16 @@
 
 This work is based on "1930s Train Cabin" (https://sketchfab.com/3d-models/1930s-train-cabin-2f109ba713fe455b959e4d79676b5c2d) by thomas.rynne (https://sketchfab.com/thomas.rynne) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 
+## 無人島の3Dモデル
+
+- 作品：[Tropical Island](https://sketchfab.com/3d-models/tropical-island-f91862f8c38b481aa19edccac851eefb)
+- 作者：[Elin](https://sketchfab.com/ElinHohler)
+- ライセンス：[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- 変更した点：空と海を外し、画像を縮小した。歩けるように砂浜の傾きを約4分の1にし、岩や木もその分だけ上下へずらした。葉の揺れは付け直した。空、海、足あと、瓶はこの作品で作ったもの
+- 場所：`assets/island/`
+
+This work is based on "Tropical Island" (https://sketchfab.com/3d-models/tropical-island-f91862f8c38b481aa19edccac851eefb) by Elin (https://sketchfab.com/ElinHohler) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
 ## ロボットの形
 
 - 作品：[MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) の `unitree_g1`（版 `98a70c569c4c1b6da467a20012f766ee1f8dc521`）

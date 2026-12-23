@@ -1,14 +1,16 @@
 # 1930s Train Cabin（thomas.rynne、CC BY 4.0）から公開用の軽い1部屋ぶんを作る。
 # 変更点：実寸に直して1つの座標系にまとめる／出どころの分からない絵・地図・カメラ・時計・外の景色を外す／画像を縮めて WebP にする
-# 使い方：python tools/make-train.py <元のフォルダ> <出力.glb>
+# 使い方：python tools/make-train.py <元のフォルダ> <出力.glb> [island]
+# island を付けると、無人島（Tropical Island、Elin、CC BY 4.0）を同じやり方でまとめる。変更点：1つの座標系にまとめる／空と海を外す／画像を縮めて WebP にする
 import json, sys, io, struct, os
 import numpy as np
 from PIL import Image
-src, dst = sys.argv[1:3]
+src, dst = sys.argv[1:3]; ISLAND = sys.argv[3:] == ['island']
 g = json.load(open(f'{src}/scene.gltf', encoding='utf8')); blob = open(f'{src}/scene.bin', 'rb').read()
 K, SHIFT = 16, np.array([-0.325 * 16, 0, 0])
 DROP = ('movingBackground', 'submissions6StingrayPBS8', 'cameraLens', 'submissions6map', 'watchBase', 'aiStandardSurface2')
 BIG = ('wallEntrance', 'wallRight', 'wallLeft', 'wallWindow', 'StingrayPBS17', 'seatCushion', 'shelf')
+if ISLAND: K, SHIFT, DROP, BIG = 1, np.zeros(3), ('Skybox', 'Material.001'), ('',)
 CT = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 def acc(i):
     a = g['accessors'][i]; v = g['bufferViews'][a['bufferView']]; n = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}[a['type']]; t = np.dtype(CT[a['componentType']])
@@ -48,7 +50,7 @@ def patch(im, name):
     if name == 'wallLeft': im.paste(im.crop(q(54, 34, 95, 126)), q(94, 34)[:2]) 
     if name == 'wallRight': im.paste(im.crop(q(52, 34, 114, 68)), q(52, 91)[:2])
     return im
-out = {'asset': {'version': '2.0', 'copyright': '1930s Train Cabin by thomas.rynne, CC BY 4.0, modified'}, 'extensionsUsed': ['EXT_texture_webp'], 'scene': 0, 'scenes': [{'nodes': []}], 'nodes': [], 'meshes': [], 'materials': [], 'textures': [], 'images': [], 'accessors': [], 'bufferViews': [], 'samplers': [{'wrapS': 10497, 'wrapT': 10497}]}
+out = {'asset': {'version': '2.0', 'copyright': ('Tropical Island by Elin' if ISLAND else '1930s Train Cabin by thomas.rynne') + ', CC BY 4.0, modified'}, 'extensionsUsed': ['EXT_texture_webp'] + ['KHR_materials_unlit'] * ISLAND, 'scene': 0, 'scenes': [{'nodes': []}], 'nodes': [], 'meshes': [], 'materials': [], 'textures': [], 'images': [], 'accessors': [], 'bufferViews': [], 'samplers': [{'wrapS': 10497, 'wrapT': 10497}]}
 buf = bytearray()
 def view(b, target=None):
     while len(buf) % 4: buf.append(0)
@@ -60,8 +62,8 @@ def tex(info, key, kind):
     if info is None: return None
     uri = g['images'][g['textures'][info['index']]['source']]['uri']
     if uri in cache: return cache[uri]
-    im = Image.open(f'{src}/{uri}').convert('RGBA'); alpha = kind == 'c' and key in ('windows', 'curtain1') and im.getextrema()[3][0] < 255
-    im = patch(im if alpha else im.convert('RGB'), key); size = 1024 if any(b in key for b in BIG) else 512
+    im = Image.open(f'{src}/{uri}').convert('RGBA'); alpha = kind == 'c' and (ISLAND or key in ('windows', 'curtain1')) and im.getextrema()[3][0] < 255
+    im = patch(im if alpha else im.convert('RGB'), key); size = 2048 if key == 'BeachBaked' else 1024 if any(b in key for b in BIG) else 512
     if kind != 'c' and not any(b in key for b in ('wallEntrance', 'wallWindow', 'seatCushion')): size = 512
     b = io.BytesIO(); im.resize((size, size), Image.LANCZOS).save(b, 'WEBP', quality=82 if kind == 'c' else 80, method=6)
     out['images'].append({'mimeType': 'image/webp', 'bufferView': view(b.getvalue())}); out['textures'].append({'sampler': 0, 'extensions': {'EXT_texture_webp': {'source': len(out['images']) - 1}}})
@@ -75,7 +77,10 @@ for key, d in parts.items():
     t = tex(m.get('normalTexture'), key, 'n')
     if t is not None: new['normalTexture'] = {'index': t, 'scale': m['normalTexture'].get('scale', 1)}
     if key in ('windows', 'curtain1'): new['alphaMode'] = 'BLEND' if key == 'windows' else 'OPAQUE'
-    if 'emissiveFactor' in m: new['emissiveFactor'] = [1, .72, .38]
+    if ISLAND:
+        new['extensions'] = {'KHR_materials_unlit': {}}
+        if m.get('alphaMode') == 'MASK': new.update(alphaMode='MASK', alphaCutoff=.4)
+    elif 'emissiveFactor' in m: new['emissiveFactor'] = [1, .72, .38]
     off = 0; Ps, Ns, Us, Is = [], [], [], []
     for P, N, u, ix in d['geo']: Ps.append(P); Ns.append(N); Us.append(u); Is.append(ix + off); off += len(P)
     P = np.concatenate(Ps).astype(np.float32); I = np.concatenate(Is); tri += len(I) // 3
