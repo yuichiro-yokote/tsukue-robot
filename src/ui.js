@@ -58,7 +58,7 @@ export function createUI({ pet, crowd, passengers, T, canvas, camera, scene, wor
   const mark = disc(), aim = disc(), area = new T.Group(); scene.add(area); // mark は決まった行き先、aim はいま指している所、area は歩ける範囲
   { const m = light(); const add = (x0, x1, z0, z1) => { const q = new T.Mesh(new T.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), m); q.position.set((x0 + x1) / 2, .022, (z0 + z1) / 2); area.add(q); }; add(LEFT + .1, RIGHT - .1, 1.6, FRONT - .16); for (let i = 0; i < ROOMS; i++) add(i * PITCH - .48, i * PITCH + .48, .25, 1.6); area.userData.m = m; }
   const dots = new T.InstancedMesh(new T.CircleGeometry(.035, 20).rotateX(-Math.PI / 2), light(.85), 60); dots.frustumCulled = false; dots.count = 0; dots.renderOrder = 5; scene.add(dots); const dot = new T.Matrix4();
-  const tip = $('#tip'), tell = (text, x, y) => { tip.textContent = text; tip.style.transform = `translate(${Math.round(Math.max(70, Math.min(innerWidth - 70, x)))}px, ${Math.round(y)}px) translate(-50%, 0)`; tip.classList.toggle('on', !!text); };
+  const tip = $('#tip'), tell = (text, x, y) => { tip.textContent = text; tip.style.transform = `translate(${Math.round(Math.max(84, Math.min(innerWidth - 84, x)))}px, ${Math.round(y)}px) translate(-50%, 0)`; tip.classList.toggle('on', !!text); };
   let over = null, taught = false, seen = 0; const at3 = new T.Vector3();
   const inv = new T.Matrix4(), ray = new T.Raycaster(), floor = new T.Plane(new T.Vector3(0, 1, 0), 0), p = new T.Vector3();
   const pickFloor = (cx, cy) => {

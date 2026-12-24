@@ -4,7 +4,7 @@
 
 **[車内を見る](https://yuichiro-yokote.github.io/tsukue-robot/)**
 
-![夕方の客車の廊下で、紺の制服と帽子の黒い頭のロボットがこちらに敬礼している](docs/screenshot.jpg)
+![夕方の客車の廊下で、紺の制服と帽子のロボットの車掌がこちらを向いている。足もとを四足ロボットが通り、奥に乗客のロボットが立っている](docs/screenshot.jpg)
 
 ## できること
 
